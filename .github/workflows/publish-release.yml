@@ -154,9 +154,10 @@ jobs:
               lines.append("| OS | Target | Archive | Checksum |")
               lines.append("| --- | --- | --- | --- |")
               for t in targets:
-                  archive = f"{bin_name}-{t['target']}.{t['ext']}"
+                  stem = f"{bin_name}-{t['target']}"
+                  archive = f"{stem}.{t['ext']}"
                   lines.append(
-                      f"| {t['group']} | `{t['target']}` | [{archive}]({base_url}/{archive}) | [sha256]({base_url}/{archive}.sha256) |"
+                      f"| {t['group']} | `{t['target']}` | [{archive}]({base_url}/{archive}) | [sha256]({base_url}/{stem}.sha256) |"
                   )
               lines.append("")
 
