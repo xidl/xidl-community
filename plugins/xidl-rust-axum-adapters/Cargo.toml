@@ -1,0 +1,30 @@
+[package]
+name = "xidl-rust-axum-adapters"
+version.workspace = true
+edition.workspace = true
+description = "External XIDL codegen plugin generating Rust Axum API version adapters"
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories.workspace = true
+
+[[bin]]
+name = "xidl-rust-axum-adapters"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+xidl-adapter-core.workspace = true
+xidl-parser.workspace = true
+xidlc.workspace = true
+convert_case.workspace = true
+include_dir.workspace = true
+minijinja.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+insta.workspace = true

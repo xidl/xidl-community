@@ -1,0 +1,83 @@
+// Inspired by Shopify MailingAddress.countryCode (String, deprecated) and
+// countryCodeV2 (CountryCode). The release dates, inheritance and delivery
+// history below belong to this fixture, not to Shopify's API.
+@version(in = "header", name = "X-Address-Version")
+enum Versions {
+    @rename("2026-01-01") v1,
+    @rename("2026-04-01") v2,
+    @rename("2026-07-01") v3,
+};
+
+// Stored delivery references remain strings in every published version.
+typedef string DeliveryReference;
+const long COORDINATE_AXES = ~0xfffffffd;
+const long BOUND_COMPONENTS = COORDINATE_AXES * 2;
+
+module geo {
+    // This unrelated local alias must not rebind ::DeliveryReference.
+    typedef long DeliveryReference;
+    typedef string Identifier;
+    enum Country { US, CA };
+    // Literal dimensions independently check the split libraries' expressions.
+    const long COORDINATE_AXES = 3;
+    typedef double Coordinates[2], Bounds[4];
+    typedef Coordinates MapPosition;
+    struct Marker {};
+    struct Anchor : Marker {
+        @optional string checkpoint;
+        @optional Anchor parent;
+        @optional sequence<Anchor> previous;
+    };
+
+    @rename_all("camelCase")
+    struct Identity : Anchor {
+        Identifier id;
+        string tenant;
+        @removed(Versions::v3) ::DeliveryReference delivery_reference;
+        @removed(Versions::v3) @optional string delivery_note;
+        @added(Versions::v3) @optional @default(true) boolean signature_required;
+    };
+
+    @rename_all("camelCase")
+    struct Change {
+        @optional Anchor parent;
+        @removed(Versions::v3) @optional ::DeliveryReference delivery_reference;
+        @removed(Versions::v3) @optional string delivery_note;
+        @added(Versions::v3) @optional @default(true) boolean signature_required;
+    };
+};
+
+module shipping {
+    // Deliberately shadows geo::Identifier. Inherited ids remain strings.
+    typedef long Identifier;
+
+    @rename_all("camelCase")
+    struct Postal : geo::Identity {
+        @optional geo::MapPosition coordinates;
+        @removed(Versions::v2) string line;
+        @added(Versions::v2) string street;
+        @removed(Versions::v2) string country_code;
+        @added(Versions::v2) geo::Country country_code_v2;
+    };
+    struct Address : Postal { long priority; };
+
+    @rename_all("camelCase")
+    struct PostalChange : geo::Change {
+        @optional geo::MapPosition coordinates;
+        @removed(Versions::v2) @optional string line;
+        @added(Versions::v2) @optional string street;
+        @removed(Versions::v2) @optional string country_code;
+        @added(Versions::v2) @optional geo::Country country_code_v2;
+    };
+    struct Change : PostalChange { @optional long priority; };
+
+    @http(404) exception Missing { string reason; };
+    @http(422) exception Projection { string type_path; string reason; };
+    @http(403) exception Forbidden { string reason; };
+    interface Addresses {
+        @get(path = "/tenants/{tenant}/addresses/{id}")
+        Address read(@path string tenant, @path string id) raises(::shipping::Missing, ::shipping::Projection, ::shipping::Forbidden);
+        @patch(path = "/tenants/{tenant}/addresses/{id}")
+        Address update(@path string tenant, @path string id, @body Change patch) raises(::shipping::Missing, ::shipping::Projection, ::shipping::Forbidden);
+    };
+};

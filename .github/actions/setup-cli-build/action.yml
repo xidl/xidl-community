@@ -1,0 +1,34 @@
+name: Setup CLI Build
+description: Prepare Rust toolchain and cross-build helpers for a release target.
+
+inputs:
+  target:
+    description: Rust compilation target triple.
+    required: true
+  use_cross:
+    description: Whether the target should build with cross.
+    required: true
+  toolchain:
+    description: Rust toolchain version to install.
+    required: false
+    default: "1.100.1"
+
+runs:
+  using: composite
+  steps:
+    - name: Install Rust toolchain
+      uses: actions-rust-lang/setup-rust-toolchain@v1.15.4
+      with:
+        toolchain: ${{ inputs.toolchain }}
+        target: ${{ inputs.target }}
+
+    - name: Install cross
+      if: ${{ inputs.use_cross == 'true' }}
+      uses: taiki-e/install-action@v2.91.0
+      with:
+        tool: cross
+
+    - name: Enable static CRT for Windows builds
+      if: ${{ endsWith(inputs.target, 'windows-msvc') }}
+      shell: bash
+      run: echo "RUSTFLAGS=${RUSTFLAGS} -C target-feature=+crt-static" >> "${GITHUB_ENV}"

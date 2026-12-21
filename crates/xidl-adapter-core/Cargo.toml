@@ -1,0 +1,19 @@
+[package]
+name = "xidl-adapter-core"
+version.workspace = true
+edition.workspace = true
+description = "Shared language-neutral version adapter planner for XIDL external adapter plugins"
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+xidl-parser.workspace = true
+xidlc.workspace = true
+convert_case.workspace = true
+serde.workspace = true
+serde_json.workspace = true

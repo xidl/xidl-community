@@ -1,0 +1,230 @@
+name: Publish Release
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "xidl-*-v*"
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Optional plugin binary name to release (leave empty for all plugins)
+        required: false
+        default: ""
+
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_NET_GIT_FETCH_WITH_CLI: true
+  CARGO_NET_RETRY: 10
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+  RUSTUP_MAX_RETRIES: 10
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan-release:
+    name: Plan Release Matrix & Ensure Release
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      release_tag: ${{ steps.plan.outputs.release_tag }}
+      release_ref: ${{ steps.plan.outputs.release_ref }}
+    steps:
+      - name: Checkout source ref
+        uses: actions/checkout@v7
+
+      - name: Compute release matrix and notes
+        id: plan
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_PLUGIN: ${{ inputs.plugin }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          try:
+              import tomllib
+          except ModuleNotFoundError:
+              tomllib = None
+
+          ref_type = os.environ["REF_TYPE"]
+          ref_name = os.environ["REF_NAME"]
+          input_plugin = os.environ.get("INPUT_PLUGIN", "").strip()
+          repo = os.environ["REPOSITORY"]
+
+          def parse_plugin_toml(cargo_toml: pathlib.Path):
+              text = cargo_toml.read_text(encoding="utf-8")
+              if tomllib is not None:
+                  data = tomllib.loads(text)
+                  pkg_name = data["package"]["name"]
+                  bins = [b["name"] for b in data.get("bin", [])]
+              else:
+                  pkg_match = re.search(r'(?ms)^\[package\].*?^name\s*=\s*"([^"]+)"', text)
+                  pkg_name = pkg_match.group(1)
+                  bins = re.findall(r'(?ms)^\[\[bin\]\].*?^name\s*=\s*"([^"]+)"', text)
+              if not bins and (cargo_toml.parent / "src/main.rs").is_file():
+                  bins = [pkg_name]
+              return [(pkg_name, b) for b in bins]
+
+          plugins = []
+          for cargo_toml in sorted(pathlib.Path("plugins").glob("*/Cargo.toml")):
+              for pkg_name, bin_name in parse_plugin_toml(cargo_toml):
+                  plugins.append({"package": pkg_name, "bin": bin_name})
+
+          if not plugins:
+              raise SystemExit("No plugin binaries found under plugins/")
+
+          if ref_type == "tag":
+              release_tag = ref_name
+              release_ref = f"refs/tags/{ref_name}"
+              if ref_name.startswith("v"):
+                  selected = plugins
+              else:
+                  match = re.match(r"^(xidl-.+)-v.+$", ref_name)
+                  if not match:
+                      raise SystemExit(f"Unsupported tag format: {ref_name}")
+                  target_plugin = match.group(1)
+                  selected = [p for p in plugins if p["bin"] == target_plugin or p["package"] == target_plugin]
+                  if not selected:
+                      names = ", ".join(p["bin"] for p in plugins)
+                      raise SystemExit(f"Tag '{ref_name}' did not match any plugin binary ({names})")
+          else:
+              release_tag = "nightly"
+              release_ref = "refs/tags/nightly"
+              if input_plugin:
+                  selected = [p for p in plugins if p["bin"] == input_plugin or p["package"] == input_plugin]
+                  if not selected:
+                      raise SystemExit(f"Unknown plugin input: {input_plugin}")
+              else:
+                  selected = plugins
+
+          targets = [
+              {"target": "x86_64-apple-darwin", "os": "macos-15-intel", "use_cross": "false", "ext": "tar.gz", "group": "macOS"},
+              {"target": "aarch64-apple-darwin", "os": "macos-15", "use_cross": "false", "ext": "tar.gz", "group": "macOS"},
+              {"target": "x86_64-pc-windows-msvc", "os": "windows-2022", "use_cross": "false", "ext": "zip", "group": "Windows"},
+              {"target": "aarch64-pc-windows-msvc", "os": "windows-2022", "use_cross": "false", "ext": "zip", "group": "Windows"},
+              {"target": "x86_64-unknown-linux-musl", "os": "ubuntu-latest", "use_cross": "true", "ext": "tar.gz", "group": "Linux"},
+              {"target": "aarch64-unknown-linux-musl", "os": "ubuntu-latest", "use_cross": "true", "ext": "tar.gz", "group": "Linux"},
+          ]
+
+          matrix = {
+              "include": [
+                  {
+                      "package": p["package"],
+                      "bin": p["bin"],
+                      "target": t["target"],
+                      "os": t["os"],
+                      "use_cross": t["use_cross"],
+                  }
+                  for p in selected
+                  for t in targets
+              ]
+          }
+
+          lines = [
+              f"## Prebuilt Binaries (`{release_tag}`)",
+              "",
+              "Download the binary for your platform, extract it, and place it on your `PATH` so `xidlc` can invoke it automatically.",
+              "",
+          ]
+          base_url = f"https://github.com/{repo}/releases/download/{release_tag}"
+          for p in selected:
+              bin_name = p["bin"]
+              lines.append(f"### `{bin_name}`")
+              lines.append("")
+              lines.append("| OS | Target | Archive | Checksum |")
+              lines.append("| --- | --- | --- | --- |")
+              for t in targets:
+                  archive = f"{bin_name}-{t['target']}.{t['ext']}"
+                  lines.append(
+                      f"| {t['group']} | `{t['target']}` | [{archive}]({base_url}/{archive}) | [sha256]({base_url}/{archive}.sha256) |"
+                  )
+              lines.append("")
+
+          pathlib.Path("release").mkdir(exist_ok=True)
+          pathlib.Path("release/body.md").write_text("\n".join(lines), encoding="utf-8")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"matrix={json.dumps(matrix)}\n")
+              out.write(f"release_tag={release_tag}\n")
+              out.write(f"release_ref={release_ref}\n")
+          PY
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.plan.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            if [[ "$RELEASE_TAG" == v* ]]; then
+              release_flags=(--latest)
+            else
+              release_flags=(--latest=false)
+            fi
+          else
+            release_flags=(--prerelease --latest=false)
+          fi
+
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$RELEASE_TAG" \
+              --notes-file release/body.md \
+              "${release_flags[@]}"
+          else
+            gh release create "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$RELEASE_TAG" \
+              --notes-file release/body.md \
+              --generate-notes \
+              "${release_flags[@]}"
+          fi
+
+  upload-assets:
+    needs:
+      - plan-release
+    name: ${{ matrix.bin }} (${{ matrix.target }})
+    permissions:
+      contents: write
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan-release.outputs.matrix) }}
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup CLI build toolchain
+        uses: ./.github/actions/setup-cli-build
+        with:
+          target: ${{ matrix.target }}
+          use_cross: ${{ matrix.use_cross }}
+
+      - name: Build and upload release binary
+        uses: taiki-e/upload-rust-binary-action@v1.30.2
+        with:
+          package: ${{ matrix.package }}
+          bin: ${{ matrix.bin }}
+          profile: release
+          target: ${{ matrix.target }}
+          tar: unix
+          zip: windows
+          checksum: sha256
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ needs.plan-release.outputs.release_ref }}

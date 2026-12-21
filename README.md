@@ -2,6 +2,15 @@
 
 Community-maintained external code generators, version adapters, document publishers, and lint plugins for [XIDL](https://github.com/xidl/xidl).
 
+## Included Plugins
+
+| Plugin | Binary | Description |
+| --- | --- | --- |
+| [`plugins/xidl-rust-axum-adapters`](plugins/xidl-rust-axum-adapters/) | `xidl-rust-axum-adapters` | Generates Rust Axum API version adapters (`<stem>.adapters.rs`) |
+| [`plugins/xidl-typescript-rest-adapters`](plugins/xidl-typescript-rest-adapters/) | `xidl-typescript-rest-adapters` | Generates TypeScript REST API version adapters (`<stem>.adapters.ts`) |
+
+Shared language-neutral planning logic lives in [`crates/xidl-adapter-core`](crates/xidl-adapter-core/).
+
 ## Purpose & Scope
 
 `xidl/xidl` stays focused on the core compiler pipeline: OMG IDL parsing (`xidl-parser`), semantic projections (`hir`, `rest_hir`, `jsonrpc_hir`, `version-map`), core language/protocol targets, and the external plugin contract.
@@ -11,47 +20,53 @@ Community-maintained external code generators, version adapters, document publis
 | Belongs in `xidl/xidl` (Core) | Belongs in `xidl/xidl-community` (Plugins) |
 | --- | --- |
 | Syntax, parser, HIR, `rest_hir`, `jsonrpc_hir`, `version-map`, `version lock` | Standalone document/config schema publishers (e.g. `xidl-json-schema`) |
-| Core targets (`rust`, `rust-axum`, `rust-jsonrpc`, `typescript`, `typescript-rest`, `go`, `go-rest`, `openapi`, `openrpc`) | Version conversion adapters (e.g. `xidl-rust-axum-adapters`, `xidl-typescript-rest-adapters`, `xidl-rust-adapters`, `xidl-typescript-adapters`) |
+| Core targets (`rust`, `rust-axum`, `rust-jsonrpc`, `typescript`, `typescript-rest`, `go`, `go-rest`, `openapi`, `openrpc`) | Version conversion adapters (`xidl-rust-axum-adapters`, `xidl-typescript-rest-adapters`, data-layer adapters) |
 | Standard `Codegen` and `Linter` NDJSON stdio plugin protocols | Organization-specific / opinionated lint plugins (`xidlc lint --plugin <name>`) |
 | Core IDL/protocol annotations and semantics | Third-party framework integrations, doc publishers, and experimental targets |
 
 Proposals that change IDL syntax, parser semantics, or core wire behavior belong in [`xidl/xidl`](https://github.com/xidl/xidl), not here.
 
-## Repository Layout
+## Installation & Usage
 
-Each plugin lives in its own isolated directory under `plugins/`:
+Download prebuilt binaries from [GitHub Releases](https://github.com/xidl/xidl-community/releases) (Linux `x86_64`/`aarch64` musl, macOS Intel/Apple Silicon, Windows `x86_64`/`aarch64`), extract them, and put the `xidl-<name>` executable on your `PATH`.
 
-```text
-plugins/
-  xidl-<name>/
-    README.md
-    ...
+Or build from source:
+
+```sh
+cargo install --git https://github.com/xidl/xidl-community xidl-rust-axum-adapters
+cargo install --git https://github.com/xidl/xidl-community xidl-typescript-rest-adapters
 ```
 
-Every plugin must:
-
-1. Build and test independently inside its own `plugins/xidl-<name>/` directory.
-2. Ship a standalone `xidl-<name>` executable speaking the standard `xidlc` NDJSON stdio [`Codegen` / `Linter` protocol](https://github.com/xidl/xidl/blob/master/xidlc/src/jsonrpc/ipc.idl).
-3. Depend only on published packages / public IR contracts (no private coupling to `xidlc` internals).
-4. Declare a dedicated maintainer in [`.github/CODEOWNERS`](.github/CODEOWNERS).
-
-## Using Plugins with `xidlc`
-
-Once an external plugin binary `xidl-<name>` is installed on your `PATH`, `xidlc` discovers and invokes it automatically:
+Once installed on your `PATH`, `xidlc` discovers and invokes external plugins automatically:
 
 ```sh
 # Codegen plugin (spawns xidl-<name>)
-xidlc gen -o out <name> api.idl
+xidlc gen -o out rust-axum-adapters api.idl
+xidlc gen -o out typescript-rest-adapters api.idl
 
 # Lint plugin (spawns xidl-<name>)
 xidlc lint --plugin <name> api.idl
 ```
 
-Compilation-scoped generators can advertise `"generation_scope": "compilation"` in `get_properties()` to receive `CodegenInput::Compilation` containing logical units, resolved imports, `version-map` facts, and projected HIR in a single request.
+## Releases
+
+Pushing a version tag automatically triggers [`.github/workflows/publish-release.yml`](.github/workflows/publish-release.yml) to create a GitHub Release and compile prebuilt binaries with SHA256 checksums for all 6 platforms:
+
+- **All plugins**: push a repo-wide tag matching `v*` (e.g. `git tag v0.1.0 && git push origin v0.1.0`).
+- **Single plugin**: push a plugin-scoped tag matching `xidl-<name>-v*` (e.g. `git tag xidl-rust-axum-adapters-v0.1.0 && git push origin xidl-rust-axum-adapters-v0.1.0`).
+
+Supported release targets:
+
+- `x86_64-unknown-linux-musl`
+- `aarch64-unknown-linux-musl`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
 
 ## Governance & Release Independence
 
-- Each plugin under `plugins/xidl-<name>/` is owned and maintained by the maintainers listed in `.github/CODEOWNERS`.
+- Each plugin under `plugins/xidl-<name>/` is owned and maintained by the maintainers listed in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 - Releases of `xidl/xidl` are never blocked by plugins in this repository.
 - If a plugin requires generic metadata missing from `xidlc`'s plugin protocol (`CodegenInput` / `Hir` / `RestHir` / `version-map`), open a focused issue in `xidl/xidl` for that generic compiler capability.
 
