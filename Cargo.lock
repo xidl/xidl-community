@@ -991,7 +991,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "xidl-adapter-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "convert_case",
  "serde",
@@ -1032,7 +1032,7 @@ dependencies = [
 
 [[package]]
 name = "xidl-json-schema"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "fluent-uri",
  "percent-encoding",
@@ -1076,7 +1076,7 @@ dependencies = [
 
 [[package]]
 name = "xidl-rust-axum-adapters"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "convert_case",
  "include_dir",
@@ -1091,7 +1091,7 @@ dependencies = [
 
 [[package]]
 name = "xidl-typescript-rest-adapters"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "convert_case",
  "include_dir",
