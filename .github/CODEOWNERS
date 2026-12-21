@@ -1,0 +1,6 @@
+# Default repository maintainers
+* @cathaysia
+
+# Per-plugin maintainers (required for every directory under plugins/)
+# /plugins/xidl-json-schema/ @maintainer
+# /plugins/xidl-rust-axum-adapters/ @maintainer
