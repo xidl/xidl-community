@@ -1,0 +1,5 @@
+import "models.idl@current";
+struct Basket { models::current::demo::Item item; };
+
+@http(304)
+exception NotModified { @header @rename("ETag") string etag; };

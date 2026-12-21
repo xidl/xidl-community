@@ -1,0 +1,25 @@
+[package]
+name = "xidl-json-schema"
+version.workspace = true
+edition.workspace = true
+description = "External XIDL codegen plugin for JSON Schema Draft 2020-12"
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories.workspace = true
+
+[[bin]]
+name = "xidl-json-schema"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+xidl-parser.workspace = true
+xidlc = { workspace = true, features = ["gen-openapi"] }
+fluent-uri = "0.4"
+percent-encoding = "2.3"
+serde.workspace = true
+serde_json.workspace = true

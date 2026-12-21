@@ -1,0 +1,101 @@
+{
+  "doc.v1.schema.json": {
+    "$defs": {
+      "Document": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/$defs/Rule"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "rules"
+        ],
+        "type": "object"
+      },
+      "Rule": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "pattern"
+        ],
+        "type": "object"
+      }
+    },
+    "$id": "https://schemas.example.com/doc/1",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "doc.v2.schema.json": {
+    "$defs": {
+      "Document": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/$defs/Rule"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "rules"
+        ],
+        "type": "object"
+      },
+      "Rule": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patterns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "patterns"
+        ],
+        "type": "object"
+      }
+    },
+    "$id": "https://schemas.example.com/doc/2",
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  }
+}

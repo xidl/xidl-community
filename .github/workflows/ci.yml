@@ -40,3 +40,12 @@ jobs:
 
       - name: Run tests
         run: cargo test --workspace
+
+      - name: Check JSON Schema against the published compiler and decoders
+        run: |
+          cargo build --locked -p xidl-json-schema
+          npm install --prefix "$RUNNER_TEMP/xidl" --ignore-scripts --no-audit --no-fund xidlc@0.117.0
+          python3 -m venv "$RUNNER_TEMP/schema"
+          "$RUNNER_TEMP/schema/bin/pip" install jsonschema==4.26.0 referencing==0.37.0
+          export PATH="$PWD/target/debug:$RUNNER_TEMP/xidl/node_modules/.bin:$PATH"
+          "$RUNNER_TEMP/schema/bin/python" plugins/xidl-json-schema/tests/conformance.py
