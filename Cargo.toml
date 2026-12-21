@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
   "crates/xidl-adapter-core",
+  "plugins/xidl-json-schema",
   "plugins/xidl-rust-axum-adapters",
   "plugins/xidl-typescript-rest-adapters",
 ]

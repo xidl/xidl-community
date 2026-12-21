@@ -1,0 +1,8 @@
+@version enum DocFormat { @rename("1") v1, @rename("2") v2 };
+struct Rule {
+    string id;
+    @removed(DocFormat::v2) string pattern;
+    @added(DocFormat::v2) sequence<string> patterns;
+    @added(DocFormat::v2) @optional string note;
+};
+struct Document { string id; string title; sequence<Rule> rules; };

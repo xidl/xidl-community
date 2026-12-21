@@ -1,0 +1,2 @@
+@version enum Releases { previous, current };
+module demo { struct Item { string id; }; };

@@ -6,6 +6,7 @@ Community-maintained external code generators, version adapters, document publis
 
 | Plugin | Binary | Description |
 | --- | --- | --- |
+| [`plugins/xidl-json-schema`](plugins/xidl-json-schema/) | `xidl-json-schema` | Generates JSON Schema Draft 2020-12 documents per unit and version |
 | [`plugins/xidl-rust-axum-adapters`](plugins/xidl-rust-axum-adapters/) | `xidl-rust-axum-adapters` | Generates Rust Axum API version adapters (`<stem>.adapters.rs`) |
 | [`plugins/xidl-typescript-rest-adapters`](plugins/xidl-typescript-rest-adapters/) | `xidl-typescript-rest-adapters` | Generates TypeScript REST API version adapters (`<stem>.adapters.ts`) |
 
@@ -33,6 +34,7 @@ Download prebuilt binaries from [GitHub Releases](https://github.com/xidl/xidl-c
 Or build from source:
 
 ```sh
+cargo install --git https://github.com/xidl/xidl-community xidl-json-schema
 cargo install --git https://github.com/xidl/xidl-community xidl-rust-axum-adapters
 cargo install --git https://github.com/xidl/xidl-community xidl-typescript-rest-adapters
 ```
@@ -41,6 +43,7 @@ Once installed on your `PATH`, `xidlc` discovers and invokes external plugins au
 
 ```sh
 # Codegen plugin (spawns xidl-<name>)
+xidlc gen -o out json-schema api.idl
 xidlc gen -o out rust-axum-adapters api.idl
 xidlc gen -o out typescript-rest-adapters api.idl
 

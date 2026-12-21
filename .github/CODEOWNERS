@@ -5,5 +5,6 @@
 /crates/xidl-adapter-core/ @cathaysia
 
 # Per-plugin maintainers (required for every directory under plugins/)
+/plugins/xidl-json-schema/ @cathaysia
 /plugins/xidl-rust-axum-adapters/ @cathaysia
 /plugins/xidl-typescript-rest-adapters/ @cathaysia
