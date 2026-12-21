@@ -50,7 +50,9 @@ xidlc lint --plugin <name> api.idl
 
 ## Releases
 
-Pushing a version tag automatically triggers [`.github/workflows/publish-release.yml`](.github/workflows/publish-release.yml) to create a GitHub Release and compile prebuilt binaries with SHA256 checksums for all 6 platforms:
+Version bumps and changelogs are managed by [`.github/workflows/release-please.yaml`](.github/workflows/release-please.yaml) (`release-please-config.json` + `.release-please-manifest.json`).
+
+Merging a Release Please PR or pushing a version tag automatically triggers [`.github/workflows/publish-release.yml`](.github/workflows/publish-release.yml) to create/update the GitHub Release and compile prebuilt binaries with SHA256 checksums for all 6 platforms:
 
 - **All plugins**: push a repo-wide tag matching `v*` (e.g. `git tag v0.1.0 && git push origin v0.1.0`).
 - **Single plugin**: push a plugin-scoped tag matching `xidl-<name>-v*` (e.g. `git tag xidl-rust-axum-adapters-v0.1.0 && git push origin xidl-rust-axum-adapters-v0.1.0`).

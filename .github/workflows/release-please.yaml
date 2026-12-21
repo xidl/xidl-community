@@ -1,0 +1,47 @@
+name: release-please
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release_please:
+    runs-on: ubuntu-latest
+    outputs:
+      releases_created: ${{ steps.release.outputs.releases_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      has_gh_token: ${{ steps.token_mode.outputs.has_gh_token }}
+    steps:
+      - name: Detect custom release token
+        id: token_mode
+        env:
+          HAS_GH_TOKEN: ${{ secrets.GH_TOKEN != '' }}
+        run: echo "has_gh_token=${HAS_GH_TOKEN}" >> "$GITHUB_OUTPUT"
+
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Tags created by GITHUB_TOKEN do not trigger on.push.tags workflows.
+  # Invoke publish-release directly when release-please ran with GITHUB_TOKEN.
+  publish_binaries:
+    needs:
+      - release_please
+    if: >-
+      needs.release_please.outputs.releases_created == 'true' &&
+      needs.release_please.outputs.has_gh_token != 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-release.yml
+    with:
+      release_tag: ${{ needs.release_please.outputs.tag_name }}
