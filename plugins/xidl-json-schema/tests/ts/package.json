@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "xidl-typescript-codec": "0.117.0",
+    "xidl-typescript-codec": "0.119.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

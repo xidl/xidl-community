@@ -20,8 +20,8 @@ categories = ["compilers", "development-tools", "network-programming"]
 strip = true
 
 [workspace.dependencies]
-xidl-parser = "0.117.0"
-xidlc = { version = "0.117.0", default-features = false }
+xidl-parser = "0.119.0"
+xidlc = { version = "0.119.0", default-features = false }
 xidl-adapter-core = { version = "0.3.0", path = "crates/xidl-adapter-core" }
 convert_case = "0.11.0"
 include_dir = "0.7"

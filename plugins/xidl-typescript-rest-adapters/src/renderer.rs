@@ -36,8 +36,25 @@ impl TsRestAdaptersRenderer {
             .get_template(template)
             .map_err(|err| AdapterError::template(err.to_string()))?
             .render(ctx)
+            .map(|content| strip_blank_line_whitespace(&content))
             .map_err(|err| AdapterError::template(err.to_string()))
     }
+}
+
+fn strip_blank_line_whitespace(content: &str) -> String {
+    let mut out = String::with_capacity(content.len());
+    for chunk in content.split_inclusive('\n') {
+        let (line, nl) = chunk.strip_suffix('\n').map_or((chunk, ""), |l| (l, "\n"));
+        if line.bytes().all(|b| b == b' ' || b == b'\t' || b == b'\r') {
+            if line.ends_with('\r') {
+                out.push('\r');
+            }
+        } else {
+            out.push_str(line);
+        }
+        out.push_str(nl);
+    }
+    out
 }
 
 fn load_template(name: &str) -> std::result::Result<String, Error> {

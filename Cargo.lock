@@ -24,12 +24,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dc0b364ead1874514c8c2855ab558056ebfeb775653e7ae45ff72f28f8f3166c"
 
 [[package]]
-name = "bumpalo"
-version = "3.20.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
-
-[[package]]
 name = "bytes"
 version = "1.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -81,12 +75,6 @@ dependencies = [
  "quote",
  "syn 3.0.10",
 ]
-
-[[package]]
-name = "either"
-version = "1.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "encode_unicode"
@@ -349,15 +337,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "itertools"
-version = "0.15.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
-dependencies = [
- "either",
-]
-
-[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -500,9 +479,9 @@ dependencies = [
 
 [[package]]
 name = "prettyplease"
-version = "0.3.0"
+version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2bfe0f4c752e450fc2faf62654f1c134747922825d5b04ca717b8874f41a40c0"
+checksum = "8028fe432c062400a200c8de24e184a5ef286b7430d4405f5bbf99d03bb1d642"
 dependencies = [
  "proc-macro2",
  "syn 3.0.10",
@@ -622,12 +601,6 @@ dependencies = [
  "linux-raw-sys",
  "windows-sys",
 ]
-
-[[package]]
-name = "scopeguard"
-version = "1.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "semver"
@@ -873,30 +846,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0af592be68c579aa78a16846bd19422978c3c52e438523d45ff5d1bff1f9d4a"
 
 [[package]]
-name = "tsv_lang"
-version = "0.8.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "562f08eb04cd425786daaf60665c60b197217e2c50d847563e5d246c3588b234"
-dependencies = [
- "smallvec",
- "unicode-ident",
- "unicode-segmentation",
- "unicode-width",
-]
-
-[[package]]
-name = "tsv_ts"
-version = "0.8.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d353bd44d7b329dd5832219140ca9b618cfcf699ff0498d70bc4b9828d8983f8"
-dependencies = [
- "bumpalo",
- "smallvec",
- "tsv_lang",
- "unicode-ident",
-]
-
-[[package]]
 name = "unescape_zero_copy"
 version = "2.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1002,16 +951,16 @@ dependencies = [
 
 [[package]]
 name = "xidl-http"
-version = "0.117.0"
+version = "0.119.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "11b0eb66cfb14f3f50939bc14e8e01dcdaaf7e6ec7576f1aa117990e1572c77a"
+checksum = "a83ffc94bd908d8a54a386860c912d697b1b349393caa80a5d0b228a0871919f"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "xidl-http-docs"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "github-slugger",
  "insta",
@@ -1044,9 +993,9 @@ dependencies = [
 
 [[package]]
 name = "xidl-parser"
-version = "0.117.0"
+version = "0.119.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "782bd341e05dce624a5baa1b88768548c1b89b3ccf436bbda041dfe9ae4e5fb9"
+checksum = "0d42ef482de8311a1d82e8a42f087ac724eb80b5629fb2736370206663696a87"
 dependencies = [
  "convert_case",
  "http",
@@ -1063,9 +1012,9 @@ dependencies = [
 
 [[package]]
 name = "xidl-parser-derive"
-version = "0.117.0"
+version = "0.119.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8b621f70e2b3a23c0904e17f637d70d572948120da1ef2a93a8fdd4718a7fe22"
+checksum = "bef2aa923b0f96329e4c4abc18d4f99a74f0ee81245f95983923ec070bc1fcd2"
 dependencies = [
  "convert_case",
  "proc-macro2",
@@ -1106,29 +1055,24 @@ dependencies = [
 
 [[package]]
 name = "xidlc"
-version = "0.117.0"
+version = "0.119.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9bf5f3ce4659c8a2e4676ec52a45674bfa685e52798dc2a4062c45f61d6ed052"
+checksum = "69fdaa298dc3b15100c2d1d28341720c1dfb3ee4d743a1cc24aa6b00a2d6fd2e"
 dependencies = [
  "convert_case",
  "glob",
  "http",
  "include_dir",
  "indexmap",
- "itertools",
- "jiff",
  "minijinja",
  "prettyplease",
- "scopeguard",
  "semver",
  "serde",
  "serde_json",
- "similar",
  "syn 3.0.10",
  "toml",
  "tree-sitter",
  "tree-sitter-idl",
- "tsv_ts",
  "xidl-parser",
 ]
 

@@ -165,17 +165,13 @@ def compare_decoders(directory):
             rust, [os.environ.get("CARGO", "cargo"), "run", "--quiet", "--"], expected
         ),
     }
-    # Published 0.117.0 drops string<N> in both decoders. Require full agreement
-    # when updating xidlc and the runtimes to a release containing this fix:
-    # https://github.com/xidl/xidl/commit/17b1b938c8e38d48acdf1c5dbf1b435532ad3dbf
     for name, results in outcomes.items():
         mismatches = {
             path.relative_to(HERE / "samples")
             for path in expected
             if results[path] != expected[path]
         }
-        assert mismatches == {Path("invalid/three_scalars.json")}, (name, mismatches)
-        print(f"{name} 0.117.0 accepts the known overlong string in {mismatches.pop()}")
+        assert not mismatches, (name, mismatches)
     print(f"Validated {len(expected)} samples with Draft 2020-12, Rust and Zod")
 
 

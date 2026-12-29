@@ -4,7 +4,7 @@ Generate [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/json-
 
 ## Install
 
-Use `xidlc` 0.117.x. The conformance suite runs against 0.117.0. Install the plugin and put both executables on `PATH`.
+Use `xidlc` 0.119.0 or newer. The conformance suite runs against 0.119.0. Declare the plugin in `xidl.toml` (`json-schema = "community/xidl-json-schema@0.4.0"`) or install the binary on `PATH`.
 
 ```sh
 cargo install --locked --git https://github.com/xidl/xidl-community xidl-json-schema
@@ -34,15 +34,15 @@ A single identifier template cannot name multiple input units or imports. Leave 
 
 ## Wire behavior
 
-The plugin requests compilation-wide HTTP HIR through the [stdio codegen protocol](https://github.com/xidl/xidl/blob/v0.117.0/xidlc/src/jsonrpc/ipc.idl) and reuses the compiler's public `OpenApiProjection`. It moves component schemas into `$defs`, rewrites references and removes OpenAPI-only keywords at schema positions.
+The plugin requests compilation-wide HTTP HIR through the [stdio codegen protocol](https://github.com/xidl/xidl/blob/v0.119.0/xidlc/src/jsonrpc/ipc.idl) and reuses the compiler's public `OpenApiProjection`. It moves component schemas into `$defs`, rewrites references and removes OpenAPI-only keywords at schema positions.
 
-The published 0.117.0 projection omits some wire information. The plugin preserves optional members that accept an explicit JSON null, arbitrary JSON values for `any` and Unicode scalar bounds for `string<N>`. Both 0.117.0 decoders accept `"😀ab"` for `string<2>` even though it has three scalars. The generated schema rejects it. The conformance test checks this specific difference and fails on any other disagreement.
+The plugin preserves optional members that accept an explicit JSON null, arbitrary JSON values for `any` and Unicode scalar bounds for `string<N>`, matching both the 0.119.0 Rust and Zod decoders across all conformance samples.
 
 A flattened map checks the values of undeclared keys with `unevaluatedProperties`, after inherited and flattened fields have been evaluated. A map size bound cannot be applied to the enclosing object because that would count the named fields too. Cross-file references stay external, so a flattened imported map alias can still apply its constraints to named fields.
 
 ## Verify
 
-From the repository root, with Rust, Node.js, npm, Python and `xidlc` 0.117.0 installed, run the following commands. Use a Python virtual environment for the validator.
+From the repository root, with Rust, Node.js, npm, Python and `xidlc` 0.119.0 installed, run the following commands. Use a Python virtual environment for the validator.
 
 ```sh
 cargo test --locked -p xidl-json-schema

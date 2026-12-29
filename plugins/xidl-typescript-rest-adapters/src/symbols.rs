@@ -8,10 +8,31 @@ impl FileContext {
     pub(super) fn validate_symbols(&self) -> AdapterResult<()> {
         let mut names = vec!["VERSIONS".to_string(), "VersionId".to_string()];
         if !self.interface_dispatchers.is_empty() {
-            names.extend([
-                "bindVersionedInterfaces".to_string(),
-                "$xidlOperationTable".to_string(),
-            ]);
+            names.extend(
+                [
+                    "AdapterDispatchOutcome",
+                    "VersionProjectionError",
+                    "AdapterOperationBinding",
+                    "AdaptedRouterOptions",
+                    "OperationTable",
+                    "BoundInterface",
+                    "VersionedAdapterEntry",
+                    "VersionedAdapterRouterOptions",
+                    "createAdaptedRouter",
+                    "createVersionedAdapterRouter",
+                    "bindVersionedInterfaces",
+                    "$xidlAdapterValidationError",
+                    "$xidlAdapterProjectionFailure",
+                    "$xidlAdapterService",
+                    "$xidlAttachInterface",
+                    "$xidlPreserveWireBody",
+                    "$xidlUnwrapDispatchOutcome",
+                    "$xidlIsFrameworkError",
+                    "$xidlOperationTable",
+                ]
+                .into_iter()
+                .map(str::to_string),
+            );
         }
         names.extend(
             self.decisions

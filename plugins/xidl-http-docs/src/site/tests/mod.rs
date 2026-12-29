@@ -1,10 +1,10 @@
 use super::Site;
 use crate::config::DocumentationConfig;
 use std::collections::BTreeMap;
-use xidlc::generate::hir_gen::HirGen;
+use xidl_parser::parser::FsIncludeResolver;
+use xidl_parser::pipeline::{CompileOptions, Pipeline, ProjectedHir};
 use xidlc::jsonrpc::{
-    Artifact, COMPILATION_FORMAT, Codegen, CodegenInput, CompilationInput, CompilationUnit,
-    VersionInput,
+    Artifact, COMPILATION_FORMAT, CodegenInput, CompilationInput, CompilationUnit, VersionInput,
 };
 
 mod package;
@@ -16,35 +16,26 @@ fn compilation() -> CompilationInput {
 
 fn compilation_for(source: &str) -> CompilationInput {
     let props = serde_json::from_value(serde_json::json!({
-        "idl": source,
         "target_lang": "http-docs", "hir_kind": "http", "version_layout": "per_version"
     }))
     .unwrap();
-    let artifacts = HirGen
-        .generate(
-            CodegenInput::RpcHir(xidl_parser::hir::Specification(vec![])),
-            "catalog.idl".into(),
-            props,
-        )
-        .unwrap();
-    let mut version_map = None;
-    let inputs = artifacts
+    let mut resolver = FsIncludeResolver;
+    let compiled = Pipeline::compile_source(
+        source,
+        CompileOptions::new("catalog.idl", props).with_version_map(true),
+        &mut resolver,
+    )
+    .unwrap();
+    let inputs = compiled
+        .projections
         .into_iter()
-        .map(|artifact| {
-            let Artifact::RestHir(data) = artifact else {
+        .map(|projection| {
+            let ProjectedHir::Http(rest_hir) = projection.hir else {
                 panic!("catalog fixture requires HTTP inputs");
             };
-            version_map = data
-                .props
-                .get("version_map")
-                .map(|value| serde_json::from_value(value.clone()).unwrap());
             VersionInput {
-                version: data
-                    .props
-                    .get("api_version")
-                    .and_then(|v| v.as_str())
-                    .map(str::to_owned),
-                input: CodegenInput::RestHir(data.rest_hir),
+                version: projection.version.map(|v| v.ident),
+                input: CodegenInput::RestHir(rest_hir),
             }
         })
         .collect();
@@ -54,7 +45,7 @@ fn compilation_for(source: &str) -> CompilationInput {
             id: "catalog".into(),
             is_root: true,
             imports: vec![],
-            version_map,
+            version_map: compiled.version_map,
             inputs,
         }],
     }

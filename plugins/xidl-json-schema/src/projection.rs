@@ -1,5 +1,5 @@
-//! The published 0.117 OpenAPI projection owns names, wire shapes and constraints.
-//! Restore the HIR facts that this version loses before moving the schemas to $defs.
+//! The published 0.119 OpenAPI projection owns names, wire shapes and constraints.
+//! Restore the HIR facts that OpenAPI omits before moving the schemas to $defs.
 
 use crate::schema;
 use serde_json::{Map, Value, json};
@@ -11,7 +11,8 @@ pub(super) fn definitions(
     props: &hir::ParserProperties,
     version: Option<&str>,
 ) -> Result<Map<String, Value>, RpcError> {
-    let mut api = OpenApiProjection::render(&document, props)?;
+    let mut api = OpenApiProjection::render(&document, props)
+        .map_err(|err| RpcError::new(err.to_string()))?;
     let mut components = match api.pointer_mut("/components/schemas").map(Value::take) {
         Some(Value::Object(schemas)) => schemas,
         None => Map::new(),
@@ -58,13 +59,7 @@ fn apply_hir(schemas: &mut Map<String, Value>, prefix: &str, declarations: &[hir
         match constructed {
             ConstrTypeDcl::StructDcl(def) => {
                 if let Some(schema) = schemas.get_mut(&format!("{prefix}{}", def.ident)) {
-                    // The projection wraps inherited fields in a separate allOf.
-                    let own = if def.parent.is_empty() {
-                        schema
-                    } else {
-                        &mut schema["allOf"][0]
-                    };
-                    fields(own, &def.member, &def.annotations);
+                    fields(schema, &def.member, &def.annotations);
                 }
             }
             ConstrTypeDcl::UnionDef(def) => {
@@ -95,6 +90,13 @@ fn apply_hir(schemas: &mut Map<String, Value>, prefix: &str, declarations: &[hir
     }
 }
 
+fn own_object(schema: &mut Value) -> &mut Value {
+    if schema.get("properties").is_none() && schema.get("allOf").is_some() {
+        return own_object(&mut schema["allOf"][0]);
+    }
+    schema
+}
+
 fn fields(schema: &mut Value, members: &[hir::Member], annotations: &[hir::Annotation]) {
     let mut flattened = 0;
     for member in members {
@@ -103,19 +105,22 @@ fn fields(schema: &mut Value, members: &[hir::Member], annotations: &[hir::Annot
         }
         for decl in &member.ident {
             if hir::has_annotation(&member.annotations, "flatten") {
-                flattened += 1;
-                if let Some(value) = schema.get_mut("allOf").and_then(|a| a.get_mut(flattened)) {
+                if let hir::TypeSpec::MapType(map) = &member.ty {
+                    if let Some(value) = schema.get_mut("unevaluatedProperties") {
+                        apply_type(value, &map.value);
+                    }
+                    continue;
+                }
+                let target = own_object(schema);
+                if let Some(value) = target.get_mut("allOf").and_then(|a| a.get_mut(flattened)) {
                     declarator(value, &member.ty, decl);
                 }
+                flattened += 1;
                 continue;
             }
             let name = hir::effective_wire_name(decl.name(), &member.annotations, annotations);
-            let object = if schema.get("allOf").is_some() {
-                &mut schema["allOf"][0]
-            } else {
-                &mut *schema
-            };
-            if let Some(value) = object.get_mut("properties").and_then(|p| p.get_mut(name)) {
+            let target = own_object(schema);
+            if let Some(value) = target.get_mut("properties").and_then(|p| p.get_mut(name)) {
                 declarator(value, &member.ty, decl);
                 if member.is_optional() {
                     // Absence is encoded by required. A present optional value may be null.

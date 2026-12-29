@@ -1,7 +1,7 @@
 //! Comparison surfaces preserve business names and omit documentation metadata.
 
 use serde_json::{Value, json};
-use xidl_parser::hir::{HttpParameterLocation, VersionParameter};
+use xidl_parser::{hir::VersionParameter, rest_hir::HttpParameterLocation};
 
 pub(crate) struct WireSurface;
 

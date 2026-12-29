@@ -3,8 +3,15 @@
 import type * as types from "./{{ file_stem }}";
 import type * as ifaceTypes from "./{{ file_stem }}.iface";
 import { z } from "zod";
-{%- if has_bounded_string %}
+{%- if has_bounded_string and interface_dispatchers %}
+import { boundedString, isObjectSchema, shapeOf, type XidlSchema } from "xidl-typescript-codec";
+{%- elif has_bounded_string %}
 import { boundedString } from "xidl-typescript-codec";
+{%- elif interface_dispatchers %}
+import { isObjectSchema, shapeOf, type XidlSchema } from "xidl-typescript-codec";
+{%- endif %}
+{%- if interface_dispatchers %}
+import { createBoundRouter, createRouter, createVersionedRouter, RequestFailure, type Awaitable, type OperationDescriptor, type ServerOptions, type VersionEntry, type VersionedRouterOptions, type WebHandler } from "xidl-typescript-server";
 {%- endif %}
 {% if has_errors %}
     import * as errors from "./{{ file_stem }}.errors";

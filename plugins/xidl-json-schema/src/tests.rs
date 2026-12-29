@@ -79,6 +79,14 @@ fn nested_map_covers_only_undeclared_keys_and_property_names_are_data() {
     let item = &document["$defs"]["v2.Item"];
     assert_eq!(
         item["unevaluatedProperties"],
+        json!({"$ref": "#/$defs/Details/unevaluatedProperties"})
+    );
+    assert_eq!(
+        document["$defs"]["Details"]["unevaluatedProperties"],
+        json!({"$ref": "#/$defs/Labels/additionalProperties"})
+    );
+    assert_eq!(
+        document["$defs"]["Labels"]["additionalProperties"],
         json!({"type": "string", "maxLength": 3})
     );
     let properties = &item["allOf"][0]["properties"];

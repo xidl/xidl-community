@@ -42,7 +42,7 @@ struct Document {
 
 impl Codegen for JsonSchema {
     fn get_engine_version(&self) -> Result<String, RpcError> {
-        Ok("^0.117.0".into())
+        Ok(">=0.119.0".into())
     }
 
     fn get_properties(&self) -> Result<ParserProperties, RpcError> {

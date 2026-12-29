@@ -43,9 +43,23 @@ jobs:
 
       - name: Check JSON Schema against the published compiler and decoders
         run: |
-          cargo build --locked -p xidl-json-schema
-          npm install --prefix "$RUNNER_TEMP/xidl" --ignore-scripts --no-audit --no-fund xidlc@0.117.0
+          cargo build --locked -p xidl-json-schema -p xidl-typescript-rest-adapters
+          npm install --prefix "$RUNNER_TEMP/xidl" --ignore-scripts --no-audit --no-fund \
+            xidlc@0.119.0 \
+            xidl-typescript-codec@0.119.0 \
+            xidl-typescript-server@0.119.0 \
+            zod@4.6.7 \
+            typescript@5.9.3
           python3 -m venv "$RUNNER_TEMP/schema"
           "$RUNNER_TEMP/schema/bin/pip" install jsonschema==4.26.0 referencing==0.37.0
           export PATH="$PWD/target/debug:$RUNNER_TEMP/xidl/node_modules/.bin:$PATH"
           "$RUNNER_TEMP/schema/bin/python" plugins/xidl-json-schema/tests/conformance.py
+          mkdir -p "$RUNNER_TEMP/ts-adapters/gen"
+          ln -sfn "$RUNNER_TEMP/xidl/node_modules" "$RUNNER_TEMP/ts-adapters/node_modules"
+          xidlc gen -o "$RUNNER_TEMP/ts-adapters/gen" --api-versions '*' typescript-rest --server \
+            plugins/xidl-typescript-rest-adapters/tests/fixtures/versioned_adapters_business.idl
+          xidlc gen -o "$RUNNER_TEMP/ts-adapters/gen" typescript-rest-adapters \
+            plugins/xidl-typescript-rest-adapters/tests/fixtures/versioned_adapters_business.idl
+          "$RUNNER_TEMP/xidl/node_modules/.bin/tsc" \
+            --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler \
+            "$RUNNER_TEMP/ts-adapters/gen/versioned_adapters_business.adapters.ts"

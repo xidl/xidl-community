@@ -1,32 +1,31 @@
 use super::*;
-use xidlc::generate::hir_gen::HirGen;
-use xidlc::jsonrpc::{Artifact, Codegen, CodegenInput};
+use xidl_parser::parser::FsIncludeResolver;
+use xidl_parser::pipeline::{CompileOptions, Pipeline, ProjectedHir};
 
 fn sources(source: &str) -> BTreeMap<String, IdlSource> {
     let props = serde_json::from_value(serde_json::json!({
-        "idl": source, "target_lang": "http-docs", "hir_kind": "http",
+        "target_lang": "http-docs", "hir_kind": "http",
         "version_layout": "per_version"
     }))
     .unwrap();
-    HirGen
-        .generate(
-            CodegenInput::RpcHir(hir::Specification(vec![])),
-            "source.idl".into(),
-            props,
-        )
-        .unwrap()
+    let mut resolver = FsIncludeResolver;
+    let compiled = Pipeline::compile_source(
+        source,
+        CompileOptions::new("source.idl", props),
+        &mut resolver,
+    )
+    .unwrap();
+    compiled
+        .projections
         .into_iter()
-        .map(|artifact| {
-            let Artifact::RestHir(data) = artifact else {
+        .map(|projection| {
+            let ProjectedHir::Http(rest_hir) = projection.hir else {
                 panic!("expected HTTP HIR")
             };
-            let version = data
-                .props
-                .get("api_version")
-                .and_then(serde_json::Value::as_str);
+            let version = projection.version.as_ref().map(|v| v.ident.as_str());
             (
                 version.unwrap_or("unversioned").into(),
-                IdlSource::new(&data.rest_hir, version).unwrap(),
+                IdlSource::new(&rest_hir, version).unwrap(),
             )
         })
         .collect()

@@ -23,4 +23,7 @@ xidlc gen -o gen typescript-rest-adapters api.idl
 ```
 
 Import the generated `api.adapters.ts` alongside the generated TypeScript REST
-models and server bindings.
+models and server bindings (`xidl-typescript-server >= 0.118.0`, `xidl-typescript-codec >= 0.118.0`).
+For contracts declaring HTTP interfaces, `api.adapters.ts` also exports
+`VersionProjectionError`, `BoundInterface`, `createAdaptedRouter`, and
+`createVersionedAdapterRouter` built on `xidl-typescript-server`'s generic router primitives.
